@@ -100,6 +100,10 @@ const enlaceOsm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18
 
   <section class="origen" aria-labelledby="titulo-origen">
     <h2 id="titulo-origen">¿Cómo sabemos esto?</h2>
+    <!-- La fecha de revisión va anotada a lápiz, como en un cuaderno -->
+    <p class="revisado a-mano">
+      revisado el <time datetime={fechaComoTexto(verificacion.fecha)}>{formatearFechaLegible(verificacion.fecha)}</time>
+    </p>
     <dl class="datos">
       <div>
         <dt>Fuente</dt>
@@ -120,12 +124,6 @@ const enlaceOsm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18
       <div>
         <dt>Verificado por</dt>
         <dd>{DELEGACIONES[verificacion.delegacion] || verificacion.delegacion}</dd>
-      </div>
-      <div>
-        <dt>Fecha de verificación</dt>
-        <dd>
-          <time datetime={fechaComoTexto(verificacion.fecha)}>{formatearFechaLegible(verificacion.fecha)}</time>
-        </dd>
       </div>
     </dl>
   </section>
@@ -261,6 +259,13 @@ const enlaceOsm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18
 
   .origen h2 {
     margin-top: 0;
+    margin-bottom: var(--espacio-2);
+  }
+
+  .revisado {
+    display: inline-block;
+    margin: 0 0 var(--espacio-3);
+    transform: rotate(-3deg);
   }
 
   /* En el recuadro de la fuente, cada dato va bajo su nombre: los textos son largos */
