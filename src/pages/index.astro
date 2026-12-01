@@ -15,14 +15,16 @@ const puntos = (await getCollection('puntos')).sort((a, b) => a.data.nombre.loca
 <Base titulo="Mapa de reciclaje" titular="¿Qué tienes para reciclar?">
   <p class="bajada">Elige uno y te mostramos dónde dejarlo.</p>
 
-  <SelectorResiduos />
+  <SelectorResiduos puntos={puntos} />
 
-  <Mapa campus={campus} puntos={puntos} />
-
-  <p class="introduccion">
-    Encuentra puntos de reciclaje de residuos electrónicos en Coquimbo. Partimos por el Campus Guayacán de la
-    Universidad Católica del Norte.
-  </p>
+  <section class="donde" aria-labelledby="titulo-donde">
+    <h2 id="titulo-donde">Dónde están</h2>
+    <p class="introduccion">
+      Encuentra puntos de reciclaje de residuos electrónicos en Coquimbo. Partimos por el Campus Guayacán de la
+      Universidad Católica del Norte.
+    </p>
+    <Mapa campus={campus} puntos={puntos} />
+  </section>
 
   <section class="nota-contenedor" aria-labelledby="titulo-contenedor">
     <Dibujo nombre="contenedor" tamano={64} />
@@ -49,8 +51,16 @@ const puntos = (await getCollection('puntos')).sort((a, b) => a.data.nombre.loca
     letter-spacing: var(--espaciado-seccion);
   }
 
+  .donde {
+    margin-block: var(--espacio-7) var(--espacio-5);
+  }
+
+  .donde h2 {
+    margin: 0 0 var(--espacio-2);
+  }
+
   .introduccion {
-    margin: var(--espacio-5) 0;
+    margin: 0;
     color: var(--color-tinta-suave);
   }
 
