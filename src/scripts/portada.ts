@@ -1,7 +1,7 @@
 // Selector de residuos de la portada. Al elegir uno:
 // - se encierra con un trazo a lápiz (aria-pressed, ver SelectorResiduos.astro),
-// - aparece una frase que dice dónde dejarlo,
-// - la lista muestra solo los puntos que lo reciben,
+// - aparece una frase que dice dónde dejarlo y, debajo, los puntos que lo reciben,
+// - la lista de más abajo muestra solo esos puntos,
 // - y el mapa los marca con ondas (evento "residuo-elegido", ver mapa.ts).
 // Sin JavaScript, el selector se queda como enlaces a "Qué reciclar" y la lista muestra todo.
 import { RESIDUOS, respuestaPorResiduo } from '../lib/datos.mjs';
@@ -17,6 +17,8 @@ if (selector) {
   const puntos: PuntoParaRespuesta[] = JSON.parse(selector.dataset.puntos || '[]');
   const botones = [...selector.querySelectorAll<HTMLButtonElement>('[data-residuo]')];
   const respuesta = selector.querySelector<HTMLElement>('[data-respuesta]');
+  const respuestaPuntos = selector.querySelector<HTMLElement>('[data-respuesta-puntos]');
+  const notasRapidas = [...selector.querySelectorAll<HTMLElement>('[data-nota-rapida]')];
   const notas = [...document.querySelectorAll<HTMLElement>('[data-punto]')];
   const textoFiltro = document.querySelector<HTMLElement>('[data-filtro-texto]');
   const verTodos = document.querySelector<HTMLButtonElement>('[data-ver-todos]');
@@ -34,6 +36,14 @@ if (selector) {
     if (respuesta) {
       respuesta.textContent = residuo ? respuestaPorResiduo(residuo, puntos) : '';
     }
+
+    let reciben = 0;
+    notasRapidas.forEach((nota) => {
+      const loRecibe = residuo !== null && (nota.dataset.notaRapida ?? '').split(' ').includes(residuo);
+      nota.hidden = !loRecibe;
+      if (loRecibe) reciben += 1;
+    });
+    if (respuestaPuntos) respuestaPuntos.hidden = reciben === 0;
 
     let visibles = 0;
     notas.forEach((nota) => {

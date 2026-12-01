@@ -1,12 +1,17 @@
 ---
 // Selector de residuos de la portada. Con JavaScript, al elegir uno se encierra con un trazo a mano,
-// la lista muestra solo los puntos que lo reciben y el mapa los marca con ondas (src/scripts/portada.ts).
-// Sin JavaScript, cada residuo es un enlace a su sección en "Qué reciclar".
-import { getCollection } from 'astro:content';
+// aparecen justo debajo los puntos que lo reciben, la lista de más abajo se filtra y el mapa los marca
+// con ondas (src/scripts/portada.ts). Sin JavaScript, cada residuo es un enlace a su sección en "Qué reciclar".
+import type { CollectionEntry } from 'astro:content';
 import Dibujo from './Dibujo.astro';
-import { RESIDUOS } from '../lib/datos.mjs';
+import { ESTADOS, RESIDUOS, letraDePunto } from '../lib/datos.mjs';
 
-const puntos = await getCollection('puntos');
+interface Props {
+  /** Puntos en el mismo orden que el mapa y la lista, para que coincidan las letras. */
+  puntos: CollectionEntry<'puntos'>[];
+}
+
+const { puntos } = Astro.props;
 const puntosParaRespuesta = puntos.map((p) => ({ estado: p.data.estado, residuos: p.data.residuos }));
 const residuos = Object.entries(RESIDUOS);
 ---
@@ -46,6 +51,31 @@ const residuos = Object.entries(RESIDUOS);
   </ul>
 
   <p class="respuesta" aria-live="polite" data-respuesta></p>
+
+  <!-- Los puntos que reciben el residuo elegido. Parten ocultos; el script muestra los que corresponden. -->
+  <ul class="respuesta-puntos" role="list" data-respuesta-puntos hidden>
+    {
+      puntos.map((punto, indice) => (
+        <li class={`nota-rapida estado-${punto.data.estado}`} data-nota-rapida={punto.data.residuos.join(' ')} hidden>
+          <span class="letra" aria-hidden="true">
+            {letraDePunto(indice)}
+          </span>
+          <h3 class="nota-rapida-nombre">{punto.data.nombre}</h3>
+          <p class="nota-rapida-lugar">{punto.data.ubicacion.comuna}</p>
+          <p class="nota-rapida-fila">
+            <span class="nota-rapida-estado">
+              <span class="punto-estado" aria-hidden="true" />
+              {ESTADOS[punto.data.estado] ?? punto.data.estado}
+            </span>
+            {punto.data.ejemplo && <span class="etiqueta-ejemplo">EJEMPLO</span>}
+            <a class="nota-rapida-enlace" href={`/puntos/${punto.data.id}/`}>
+              Ver el punto<span class="visualmente-oculto">: {punto.data.nombre}</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style>
@@ -136,5 +166,98 @@ const residuos = Object.entries(RESIDUOS);
 
   .respuesta:empty {
     display: none;
+  }
+
+  /* Puntos que reciben el residuo elegido: notas pastel cortas, del color de su estado */
+  .respuesta-puntos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    margin: var(--espacio-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .respuesta-puntos[hidden],
+  .nota-rapida[hidden] {
+    display: none;
+  }
+
+  .nota-rapida {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--espacio-3);
+    padding: var(--espacio-4);
+    border-radius: var(--radio-panel);
+  }
+
+  .nota-rapida.estado-propuesto {
+    background: var(--color-propuesto-fondo);
+  }
+
+  .nota-rapida.estado-activo {
+    background: var(--color-activo-fondo);
+  }
+
+  .nota-rapida.estado-inactivo {
+    background: var(--color-inactivo-fondo);
+  }
+
+  .letra {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border: var(--borde);
+    border-radius: 50%;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .nota-rapida-nombre {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    font-size: var(--texto-destacado);
+    letter-spacing: var(--espaciado-seccion);
+    line-height: 1.2;
+  }
+
+  .nota-rapida-lugar {
+    grid-column: 1;
+    margin: var(--espacio-1) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-chico);
+  }
+
+  .nota-rapida-fila {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2) var(--espacio-3);
+    margin: var(--espacio-3) 0 0;
+    font-size: var(--texto-chico);
+  }
+
+  .nota-rapida-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .punto-estado {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* El enlace va al final de la fila, con relleno para tocarlo con el dedo */
+  .nota-rapida-enlace {
+    margin-left: auto;
+    padding-block: var(--espacio-2);
   }
 </style>
