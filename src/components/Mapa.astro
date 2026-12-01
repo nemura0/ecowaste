@@ -91,7 +91,13 @@ const puntosParaMapa = puntos.map((p, indice) => ({
     filter: grayscale(0.55) sepia(0.12) contrast(0.92) brightness(1.04);
   }
 
-  /* Marcadores: un círculo con la letra del punto, del color de su estado */
+  /* Filtro que deforma las líneas del mapa para que se vean hechas a mano.
+     mapa.ts lo va cambiando para que "hiervan"; sin movimiento, queda quieto. */
+  .mapa-lienzo {
+    --hervor: url(#tinta);
+  }
+
+  /* Marcadores: un círculo a tinta con la letra del punto, del color de su estado */
   .pin-mapa-icono {
     background: transparent;
     border: none;
@@ -103,8 +109,6 @@ const puntosParaMapa = puntos.map((p, indice) => ({
     place-items: center;
     width: 32px;
     height: 32px;
-    border: var(--borde);
-    border-radius: 50%;
     color: var(--color-tinta);
     font-family: var(--fuente);
     font-size: var(--texto-chico);
@@ -112,16 +116,46 @@ const puntosParaMapa = puntos.map((p, indice) => ({
     transition: opacity var(--duracion-trazo) ease;
   }
 
-  .pin-mapa.pin-propuesto {
-    background: var(--color-propuesto-fondo);
+  /* Leaflet sube todo SVG del mapa a la capa 200. Aquí se ordena a mano: ondas, círculo y letra. */
+  .pin-mapa .ondas {
+    z-index: 0;
   }
 
-  .pin-mapa.pin-activo {
-    background: var(--color-activo-fondo);
+  .pin-mapa .pin-trazo {
+    z-index: 1;
   }
 
-  .pin-mapa.pin-inactivo {
-    background: var(--color-inactivo-fondo);
+  .pin-trazo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .pin-trazo circle {
+    stroke: var(--color-tinta);
+    stroke-width: 1.5;
+    filter: var(--hervor);
+  }
+
+  .pin-letra {
+    position: relative;
+    z-index: 2;
+  }
+
+  .pin-propuesto .pin-trazo circle {
+    fill: var(--color-propuesto-fondo);
+  }
+
+  .pin-activo .pin-trazo circle {
+    fill: var(--color-activo-fondo);
+  }
+
+  /* Un punto inactivo va con el borde punteado, como algo que ya no está */
+  .pin-inactivo .pin-trazo circle {
+    fill: var(--color-inactivo-fondo);
+    stroke-dasharray: 3 3;
   }
 
   /* Puntos que no reciben el residuo elegido */
@@ -129,7 +163,52 @@ const puntosParaMapa = puntos.map((p, indice) => ({
     opacity: 0.25;
   }
 
-  /* Ondas dibujadas alrededor de los puntos que sí lo reciben */
+  /* Anotación a lápiz junto al campus */
+  .anotacion-mapa-icono {
+    background: transparent;
+    border: none;
+    pointer-events: none;
+  }
+
+  .anotacion {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espacio-1);
+    color: var(--color-lapiz);
+    transform: rotate(-4deg);
+    transform-origin: top left;
+  }
+
+  .anotacion-flecha {
+    flex: none;
+    width: 28px;
+    height: 22px;
+    overflow: visible;
+  }
+
+  .anotacion-flecha path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: var(--hervor);
+  }
+
+  /* Fondo de papel detrás del texto, para que se lea sobre las calles */
+  .anotacion-texto {
+    margin-top: var(--espacio-3);
+    padding-inline: var(--espacio-1);
+    border-radius: var(--radio);
+    background: var(--color-fondo);
+    font-family: var(--fuente-mano);
+    font-size: var(--texto-mano);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Ondas dibujadas alrededor de los puntos marcados: los activos, o los que reciben el residuo elegido */
   .ondas {
     position: absolute;
     inset: -28px;
@@ -143,6 +222,7 @@ const puntosParaMapa = puntos.map((p, indice) => ({
     fill: none;
     stroke: var(--color-verde);
     stroke-width: 1.4;
+    filter: var(--hervor);
     transform-box: fill-box;
     transform-origin: center;
     opacity: 0;

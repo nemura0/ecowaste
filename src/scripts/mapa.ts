@@ -17,13 +17,29 @@ interface PuntoData {
   lng: number;
 }
 
-// Tres ondas que salen del marcador cuando su punto recibe el residuo elegido en la portada.
+// Tres ondas que salen del marcador. Sin residuo elegido, salen de los puntos activos;
+// con un residuo elegido en la portada, de los puntos que lo reciben.
 const ONDAS =
   '<svg class="ondas" viewBox="0 0 88 88" aria-hidden="true" focusable="false">' +
   '<circle class="onda" cx="44" cy="44" r="30"></circle>'.repeat(3) +
   '</svg>';
 
-// Cada cuánto cambia el filtro de las ondas para que la línea "hierva" como dibujo a mano.
+// Círculo del marcador, dibujado a tinta. El de un punto inactivo va punteado (ver Mapa.astro).
+const TRAZO_PIN =
+  '<svg class="pin-trazo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">' +
+  '<circle cx="16" cy="16" r="14.5"></circle>' +
+  '</svg>';
+
+// Anotación a lápiz junto al campus, con una flecha que apunta al lugar.
+const ANOTACION_CAMPUS =
+  '<span class="anotacion" aria-hidden="true">' +
+  '<svg class="anotacion-flecha" viewBox="0 0 28 22" focusable="false">' +
+  '<path d="M26 20C18 19 10 15 4 5M4 5l1 7M4 5l7 1"></path>' +
+  '</svg>' +
+  '<span class="anotacion-texto">el campus</span>' +
+  '</span>';
+
+// Cada cuánto cambian los filtros del mapa para que las líneas "hiervan", como dibujo animado a mano.
 const PASO_HERVOR_MS = 170;
 const FILTROS_HERVOR = ['hervor-0', 'hervor-1', 'hervor-2'];
 
@@ -71,7 +87,7 @@ if (contenedor) {
     letra.textContent = punto.letra;
     const icono = L.divIcon({
       className: 'pin-mapa-icono',
-      html: `<div class="pin-mapa pin-${punto.estado}" aria-hidden="true">${ONDAS}${letra.innerHTML}</div>`,
+      html: `<div class="pin-mapa pin-${punto.estado}" aria-hidden="true">${ONDAS}${TRAZO_PIN}<span class="pin-letra">${letra.innerHTML}</span></div>`,
       iconSize: [32, 32],
       iconAnchor: [16, 16],
       popupAnchor: [0, -18],
@@ -123,45 +139,82 @@ if (contenedor) {
 
   encuadrarTodos(false);
 
-  // La portada avisa qué residuo se eligió (src/scripts/portada.ts). Se apagan los puntos que no lo
-  // reciben y los que sí aparecen con ondas. Con null se vuelve a mostrar todo.
-  let hervor: number | undefined;
+  // Anotación a lápiz en el campus (coordenadas de src/data/campus.json). Es solo un dibujo:
+  // no se puede tocar ni enfocar, y el nombre del campus ya está en el texto de la página.
+  L.marker([campusData.lat, campusData.lng], {
+    icon: L.divIcon({
+      className: 'anotacion-mapa-icono',
+      html: ANOTACION_CAMPUS,
+      iconSize: [96, 40],
+      // Ancla negativa: la anotación queda abajo y a la derecha del lugar, sin tapar el marcador.
+      iconAnchor: [-10, -12],
+    }),
+    interactive: false,
+    keyboard: false,
+  }).addTo(map);
 
-  const hervir = () => {
+  // Las líneas del mapa "hierven": cada cierto tiempo cambia el filtro que deforma el trazo.
+  // Solo corre mientras el mapa se ve y si el teléfono no pide menos movimiento.
+  let hervor: number | undefined;
+  let mapaVisible = true;
+
+  const detenerHervor = () => {
     window.clearInterval(hervor);
-    if (sinMovimiento.matches) return;
+    hervor = undefined;
+    contenedor.style.removeProperty('--hervor');
+  };
+
+  const actualizarHervor = () => {
+    const debeHervir = mapaVisible && !document.hidden && !sinMovimiento.matches;
+    if (!debeHervir) {
+      detenerHervor();
+      return;
+    }
+    if (hervor !== undefined) return;
     let paso = 0;
     hervor = window.setInterval(() => {
       paso = (paso + 1) % FILTROS_HERVOR.length;
-      contenedor.querySelectorAll<SVGCircleElement>('.marcado .onda').forEach((onda) => {
-        onda.style.filter = `url(#${FILTROS_HERVOR[paso]})`;
-      });
+      contenedor.style.setProperty('--hervor', `url(#${FILTROS_HERVOR[paso]})`);
     }, PASO_HERVOR_MS);
   };
 
-  document.addEventListener('residuo-elegido', (evento) => {
-    const residuo = (evento as CustomEvent<{ residuo: string | null }>).detail.residuo;
-    const elegidos: L.LatLng[] = [];
+  new IntersectionObserver(([entrada]) => {
+    mapaVisible = entrada.isIntersecting;
+    actualizarHervor();
+  }).observe(contenedor);
+  document.addEventListener('visibilitychange', actualizarHervor);
+  sinMovimiento.addEventListener('change', actualizarHervor);
 
+  // Marca los puntos con ondas. Sin residuo (null), las ondas salen de los puntos activos.
+  // Con un residuo, salen de los puntos que lo reciben y los demás se apagan. Devuelve los marcados.
+  const marcar = (residuo: string | null) => {
+    const marcados: L.LatLng[] = [];
     marcadores.forEach(({ punto, marcador }) => {
       const elemento = marcador.getElement();
       if (!elemento) return;
-      const loRecibe = residuo !== null && punto.residuos.includes(residuo);
-      elemento.classList.toggle('marcado', loRecibe);
-      elemento.classList.toggle('apagado', residuo !== null && !loRecibe);
-      if (loRecibe) elegidos.push(marcador.getLatLng());
+      const marcado = residuo === null ? punto.estado === 'activo' : punto.residuos.includes(residuo);
+      elemento.classList.toggle('marcado', marcado);
+      elemento.classList.toggle('apagado', residuo !== null && !marcado);
+      if (marcado) marcados.push(marcador.getLatLng());
     });
+    return marcados;
+  };
 
-    if (elegidos.length > 0) {
-      map.fitBounds(L.latLngBounds(elegidos), {
+  marcar(null);
+
+  // La portada avisa qué residuo se eligió (src/scripts/portada.ts).
+  document.addEventListener('residuo-elegido', (evento) => {
+    const residuo = (evento as CustomEvent<{ residuo: string | null }>).detail.residuo;
+    const marcados = marcar(residuo);
+
+    if (residuo === null) {
+      encuadrarTodos(true);
+    } else if (marcados.length > 0) {
+      map.fitBounds(L.latLngBounds(marcados), {
         maxZoom: ACERCAMIENTO_MAXIMO,
         padding: [48, 48],
         animate: !sinMovimiento.matches,
       });
-      hervir();
-    } else {
-      window.clearInterval(hervor);
-      if (residuo === null) encuadrarTodos(true);
     }
   });
 }
