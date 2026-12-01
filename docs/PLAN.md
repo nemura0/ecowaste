@@ -10,13 +10,14 @@ Si trabajas sin Claude Code, revisa la sección "Estado actual" y el [tablero de
 
 ## Estado actual
 
-**Fase 1 · Demo, cerrada. Fase 2 · Producto final, en curso** (actualizado el 26-nov-2026).
+**Fase 1 · Demo, cerrada. Fase 2 · Producto final, en curso** (actualizado el 1-dic-2026).
 
 Desde el 26-nov-2026, Operaciones y recursos decide por su cuenta y no espera al resto del grupo ([decisión 0008](decisiones/0008-operaciones-decide.md)).
 
 ### Fase 2 · Producto final (hasta el 3-dic)
 
 - [x] Dirección visual "Cuaderno de campo" en todo el sitio: portada, lista, mapa, ficha y "Qué reciclar" (PR #55, #56, #57 y #58).
+- [x] Detalles que faltaban de la última maqueta: mapa dibujado a mano, puntos bajo la respuesta de la portada y fecha de revisión a lápiz (PR #64, #65 y #66).
 - [x] URL final fija: https://ecowaste-seven.vercel.app (PR #54, issue #37).
 - [ ] Puntos reales con fuente, buscados y verificados por Operaciones (#34). Ya está el primero: Punto Limpio El Culebrón (PR #60).
 - [ ] Contenedor del proyecto: ubicación, retiro y conseguir la autorización de quien corresponda (#32).
@@ -135,3 +136,4 @@ Cada fila tiene su issue en el tablero. Cuando se decide, se anota en la issue: 
 | 26-nov-2026 | El profesor informa el calendario final: 3-dic presentación del producto, 10-dic entrega con bitácora y presentación (issue #31). Operaciones y recursos pasa a decidir por su cuenta, sin esperar al resto del grupo ([decisión 0008](decisiones/0008-operaciones-decide.md)). Se cierra la Fase 1 y se rehacen las fases y los hitos. Roles y usuarios de GitHub quedan fuera del repo (issues #38 y #40) |
 | 26-nov-2026 | Entran a `main` los textos de "Qué reciclar" con fuente: el porqué de separar los residuos y la definición de cada uno, según el Decreto 22 de 2026 y una nota del Ministerio del Medio Ambiente (PR #61). El aviso de demostración ahora dice que solo los puntos marcados EJEMPLO son inventados, y el mapa encuadra todos los puntos (PR #62) |
 | 26-nov-2026 | Entra el primer punto real: Punto Limpio El Culebrón, en Coquimbo, verificado por Operaciones y recursos con notas de prensa, un formulario del Ministerio del Medio Ambiente y OpenStreetMap (PR #60) |
+| 1-dic-2026 | Se completa la dirección visual según la última maqueta. El mapa tiene marcadores a tinta que "hierven", ondas en los puntos activos y la anotación "el campus" a lápiz (PR #64). Al elegir un residuo en la portada, sus puntos aparecen justo debajo de la respuesta, y el mapa queda bajo el título "Dónde están" (PR #65). En la ficha, la fecha de revisión va anotada a lápiz (PR #66). La costa y las olas de la maqueta no se dibujan, para no inventar coordenadas |
